@@ -75,7 +75,7 @@ export function validateCommercialPlan(value){
   reject("payment milestones do not reconcile to gross contract");
  return Object.freeze({
   source:Object.freeze({kind:src.kind,number:documentNumber,documentDate,sha256:src.sha256.toLowerCase()}),
-  amounts:Object.freeze({exGstCents:ex,gstCents,grossCents:gross}),
+  amounts:Object.freeze({exGstCents:ex,gstCents:gst,grossCents:gross}),
   acceptance:Object.freeze({evidence:acc.evidence,recordedAt:at}),
   milestones:Object.freeze(normalized)
  });
