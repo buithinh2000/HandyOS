@@ -146,3 +146,16 @@ test("allow only authenticated bulk crew route with exact URL",async()=>{
  await assert.rejects(transport.request({method:"GET",path:"/v1/attendance/check-in-batch"}),/unavailable/);
  await assert.rejects(transport.request({method:"POST",path:"/v1/attendance/check-in-batch?tenant=other",json:{}}),/unavailable/);
 });
+
+test("Commercial browser transport allows exact scoped read only",async()=>{
+ const {transport,calls}=setup();
+ await transport.request({path:"/v1/jobs/"+job+"/commercial"});
+ assert.equal(calls[0].url,apiOrigin+"/v1/jobs/"+job+"/commercial");
+ assert.equal(calls[0].options.headers["x-handyos-tenant"],tenant);
+ for(const args of [
+  {method:"POST",path:"/v1/jobs/"+job+"/commercial",json:{}},
+  {method:"DELETE",path:"/v1/jobs/"+job+"/commercial"},
+  {path:"/v1/jobs/"+job+"/commercial?tenant=other"}
+ ])await assert.rejects(transport.request(args),/unavailable/);
+ assert.equal(calls.length,1);
+});
