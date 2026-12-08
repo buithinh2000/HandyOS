@@ -1,6 +1,7 @@
 // HandyOS cloud Jobs: one overview, tap a job for details.
 // Authenticated API only; never read or write the legacy browser demo store.
 import {mountJobFinancials} from "./handyos-financials-view.mjs";
+import {mountJobCommercial} from "./handyos-commercial-view.mjs";
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STAGES=new Set(["survey","scope","estimate","quoted","approved","scheduled","active","handover","closed"]);
 function txt(tag,value,parent,attrs={}){
@@ -34,7 +35,7 @@ export async function mountHandyOsJobs({root,api,onJobsChanged}={}){
  .handyos-jobs [data-job-list] button{background:#f5f9fb;color:#16476b;text-align:left;border-color:#c9d9e5}
  .handyos-jobs .job-task{padding:9px;border-bottom:1px solid #e2e9ee}
  .handyos-jobs .job-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}
- .handyos-jobs .job-detail-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .handyos-jobs .job-detail-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
  .handyos-jobs .job-detail-nav button[aria-selected=true]{background:#17699b;color:white}
  .handyos-jobs .job-detail-nav button[aria-selected=false]{background:#f5f9fb;color:#16476b}
  .handyos-jobs .job-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -65,6 +66,7 @@ export async function mountHandyOsJobs({root,api,onJobsChanged}={}){
    <button type="button" data-detail-overview aria-selected="true">Overview</button>
    <button type="button" data-detail-tasks aria-selected="false">Work items</button>
    <button type="button" data-detail-financials aria-selected="false">Financials</button>
+   <button type="button" data-detail-commercial aria-selected="false">Commercial</button>
   </nav>
   <section data-job-summary aria-label="Job overview">
    <div class="job-summary" data-summary-fields></div>
@@ -79,6 +81,7 @@ export async function mountHandyOsJobs({root,api,onJobsChanged}={}){
    <p>Financials, customer contact and documents will appear here when their verified data is available.</p>
   </section>
   <section data-job-financials hidden aria-label="Job financials"><div data-financials-root></div></section>
+  <section data-job-commercial hidden aria-label="Job commercial documents"><div data-commercial-root></div></section>
   <section data-job-tasks hidden aria-label="Job work items">
    <h3>Work items</h3>
    <div data-tasks></div>
@@ -100,8 +103,9 @@ export async function mountHandyOsJobs({root,api,onJobsChanged}={}){
  summaryFields=panel.querySelector("[data-summary-fields]"),
  overviewTab=panel.querySelector("[data-detail-overview]"),tasksTab=panel.querySelector("[data-detail-tasks]"),
  newTask=panel.querySelector("[data-new-task]"),editToggle=panel.querySelector("[data-edit-job]"),editForm=panel.querySelector("[data-job-edit-form]"),cancelEdit=panel.querySelector("[data-cancel-job-edit]"),financialTab=panel.querySelector("[data-detail-financials]"),
- financialSection=panel.querySelector("[data-job-financials]"),financialRoot=panel.querySelector("[data-financials-root]");
- let jobs=[],selected=null,busy=false,disposed=false,financialView=null;
+ financialSection=panel.querySelector("[data-job-financials]"),financialRoot=panel.querySelector("[data-financials-root]"),
+ commercialTab=panel.querySelector("[data-detail-commercial]"),commercialSection=panel.querySelector("[data-job-commercial]"),commercialRoot=panel.querySelector("[data-commercial-root]");
+ let jobs=[],selected=null,busy=false,disposed=false,financialView=null,commercialView=null;
  const message=s=>{if(!disposed)status.textContent=s};
  function drawList(){
   if(disposed)return;
@@ -138,10 +142,11 @@ export async function mountHandyOsJobs({root,api,onJobsChanged}={}){
  }
  function showDetailTab(which){
   summary.hidden=which!=="overview";taskSection.hidden=which!=="tasks";
-  financialSection.hidden=which!=="financials";
+  financialSection.hidden=which!=="financials";commercialSection.hidden=which!=="commercial";
   overviewTab.setAttribute("aria-selected",String(which==="overview"));
   tasksTab.setAttribute("aria-selected",String(which==="tasks"));
   financialTab.setAttribute("aria-selected",String(which==="financials"));
+  commercialTab.setAttribute("aria-selected",String(which==="commercial"));
  }
  function displaySummary(job){
   summaryFields.replaceChildren();
@@ -154,6 +159,7 @@ export async function mountHandyOsJobs({root,api,onJobsChanged}={}){
  async function open(job){
   if(busy||disposed)return;
   financialView?.destroy();financialView=null;
+  commercialView?.destroy();commercialView=null;
   selected=job;jobTitle.textContent=job.name;
   editToggle.disabled=job.stage==="closed";editForm.hidden=true;
   editForm.elements.name.value=job.name;editForm.elements.code.value=job.code||"";
@@ -161,7 +167,7 @@ export async function mountHandyOsJobs({root,api,onJobsChanged}={}){
   displaySummary(job);showDetailTab("overview");
   overview.hidden=true;detail.hidden=false;message("Job details loaded.");
  }
- const onBack=()=>{if(!editForm.hidden&&selected&&(["name","code","stage","notes"].some(k=>editForm.elements[k].value!==String(selected[k]??"")))&&!window.confirm("Discard unsaved job changes?"))return;financialView?.destroy();financialView=null;selected=null;overview.hidden=false;detail.hidden=true;taskForm.hidden=true;message("Select a job for details.")};
+ const onBack=()=>{if(!editForm.hidden&&selected&&(["name","code","stage","notes"].some(k=>editForm.elements[k].value!==String(selected[k]??"")))&&!window.confirm("Discard unsaved job changes?"))return;financialView?.destroy();financialView=null;commercialView?.destroy();commercialView=null;selected=null;overview.hidden=false;detail.hidden=true;taskForm.hidden=true;message("Select a job for details.")};
  const onEditToggle=()=>{if(!selected||selected.stage==="closed"||busy)return;editForm.hidden=!editForm.hidden};
  const onCancelEdit=()=>{if(!selected)return;editForm.hidden=true;
   editForm.elements.name.value=selected.name;editForm.elements.code.value=selected.code||"";
@@ -197,6 +203,17 @@ export async function mountHandyOsJobs({root,api,onJobsChanged}={}){
    if(disposed||selected?.id!==opened){view.destroy();return}
    financialView=view;message("Financials loaded.");
   }catch{message("Financials unavailable. Please retry.");}
+ };
+ const onCommercialTab=async()=>{
+  if(!selected)return;
+  const opened=selected.id;showDetailTab("commercial");
+  if(commercialView)return;
+  message("Loading Commercial documents…");
+  try{
+   const view=await mountJobCommercial({root:commercialRoot,api,jobId:opened});
+   if(disposed||selected?.id!==opened){view.destroy();return}
+   commercialView=view;message("Commercial screen opened (read-only).");
+  }catch{message("Commercial unavailable. Jobs and Financials are unaffected.");}
  };
  const onTasksTab=async()=>{
   if(!selected)return;showDetailTab("tasks");message("Loading work items…");
@@ -234,6 +251,7 @@ export async function mountHandyOsJobs({root,api,onJobsChanged}={}){
  overviewTab.addEventListener("click",onOverviewTab);
  tasksTab.addEventListener("click",onTasksTab);
  financialTab.addEventListener("click",onFinancialTab);
+ commercialTab.addEventListener("click",onCommercialTab);
  newTask.addEventListener("click",onNewTask);
  editToggle.addEventListener("click",onEditToggle);cancelEdit.addEventListener("click",onCancelEdit);editForm.addEventListener("submit",onSaveJob);
  search.addEventListener("input",drawList);filter.addEventListener("change",drawList);
@@ -241,8 +259,8 @@ export async function mountHandyOsJobs({root,api,onJobsChanged}={}){
  try{await refresh();message("Select a job for details.")}
  catch{message("Could not load jobs. Please retry after sign-in.")}
  return Object.freeze({refresh,destroy(){disposed=true;
-  financialView?.destroy();overviewTab.removeEventListener("click",onOverviewTab);tasksTab.removeEventListener("click",onTasksTab);
-  financialTab.removeEventListener("click",onFinancialTab);
+  financialView?.destroy();commercialView?.destroy();overviewTab.removeEventListener("click",onOverviewTab);tasksTab.removeEventListener("click",onTasksTab);
+  financialTab.removeEventListener("click",onFinancialTab);commercialTab.removeEventListener("click",onCommercialTab);
   newTask.removeEventListener("click",onNewTask);editToggle.removeEventListener("click",onEditToggle);cancelEdit.removeEventListener("click",onCancelEdit);editForm.removeEventListener("submit",onSaveJob);search.removeEventListener("input",drawList);
   filter.removeEventListener("change",drawList);root.replaceChildren()}});
 }
