@@ -10,6 +10,7 @@ import {createHandyOsReceiptRuntime} from "./receipt-runtime.mjs";
 import {dispatchDailyCrew} from "./daily-crew.mjs";
 import {dispatchWeeklyPayroll} from "./weekly-payroll.mjs";
 import {dispatchJobFinancials} from "./job-financials.mjs";
+import {dispatchJobCommercial} from "./job-commercial-read.mjs";
 import {dispatchJobForecastInputs} from "./job-forecast-inputs.mjs";
 import {dispatchContractReceipts} from "./job-contract-receipts.mjs";
 import {dispatchJobReconciliation} from "./job-financial-reconciliation.mjs";
@@ -106,6 +107,9 @@ async function dispatch(req,{receiptWorkflow=null}={}){
   if(/^\/v1\/payroll(?:\/|$)/.test(url.pathname)){
    return dispatchWeeklyPayroll({method:req.method,path:url.pathname,query:url.searchParams,
     ctx:{...ctx,actorSub:sub},db:client,readBody:()=>body(req)});
+  }
+  if(/^\/v1\/jobs\/[^/]+\/commercial$/.test(url.pathname)){
+   return dispatchJobCommercial({method:req.method,path:url.pathname,ctx,db:client});
   }
   if(/^\/v1\/jobs\/[^/]+\/financials\/reconciliation$/.test(url.pathname)){
    return dispatchJobReconciliation({method:req.method,path:url.pathname,ctx,db:client});
