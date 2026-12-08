@@ -28,11 +28,7 @@ select 'LEGACY_QUOTES='||case when to_regclass('public.quotes') is null then 'MI
 select 'LEGACY_CLAIMS='||case when to_regclass('public.progress_claims') is null then 'MISSING' else 'PRESENT' end;
 select 'LEGACY_PAYMENTS='||case when to_regclass('public.payments') is null then 'MISSING' else 'PRESENT' end;
 select 'CONTRACT_RECEIPTS='||case when to_regclass('public.job_contract_receipts') is null then 'MISSING' else 'PRESENT' end;
-select 'COMMERCIAL_MIGRATION_SOURCE_SHA256='||encode(digest(pg_read_file('backend/migrations/015_commercial_source_and_milestones.sql')::bytea,'sha256'),'hex');"
-# Do not let the DB process read the host filesystem; hash the migration only
-# on the host, then use read-only SQL for catalog and aggregate counts.
-sql="${sql%%select 'COMMERCIAL_MIGRATION_SOURCE_SHA256='*}"
-sql+="select 'JOBS_COUNT='||count(*)::text from jobs;
+select 'JOBS_COUNT='||count(*)::text from jobs;
 select 'WILLIAM_NAME_CANDIDATES='||count(*)::text from jobs
  where name ilike '%james%' or name ilike '%stradale%' or name ilike '%stardale%';
 COMMIT;"
