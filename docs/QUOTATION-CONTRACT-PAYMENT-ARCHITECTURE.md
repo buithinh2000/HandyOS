@@ -2,14 +2,14 @@
 
 ## Ground truth / scope
 
-VIN T PTY LTD's accepted William renovation quote (AUD 33,000 incl. GST, material + labour) is a **real-world job**, not a synthetic acceptance test. Source of known figures is owner discussion, not verified source quotation bytes. Do not create a duplicate production Job, change commercial milestones, record money as received, fabricate customer acceptance/signature, or render an executed building contract. Resolve the existing matching Job by tenant + stable ID before any linking. The first production rollout must be read-only discovery/mapping until the operator verifies the primary quotation document and the actual acceptance evidence.
+VIN T PTY LTD's William renovation document is an **actual customer job**, not a synthetic test. The uploaded workbook `(00130) William - 6 James st Stardale.xlsx`, Sheet2 cells A4/A7/A9, G6:H7, A14:A22, A30:A36, H30:H36 and A51 was directly inspected on 2026-12-08. It explicitly labels itself **TAX INVOICE**, not QUOTATION, dated 04.12.2026, number `VINRE13D04122026`, billed to William, `JOB: 6 James St, Stradale Bendigo`. The owner reports that customer accepted the commercial offer; acceptance date/channel and actual payment receipts are not substantiated by this spreadsheet. Record source kind exactly as `tax_invoice` and acceptance as `owner_reported`, not falsely as a signed contract. Do not create a duplicate production Job, change commercial milestones, record money as received, fabricate customer acceptance/signature, or render an executed building contract. Resolve the existing matching Job by tenant + stable ID before any linking. The first production rollout must be read-only discovery/mapping until the operator verifies the primary quotation document and the actual acceptance evidence.
 
 Owner-reported milestone schedule:
 - AUD 1,000 booking;
-- AUD 8,900 before works/material procurement;
-- AUD 9,900 after wall and painting phase;
-- AUD 13,200 on completion.
-Sum = AUD 33,000 gross. Treat as *agreed schedule imported from evidence*, NOT legal approval of deposit or stage-payment terms. Payment due vs requested vs received must remain distinct; preserve original quote immutable on acceptance.
+- AUD 8,900: `PAYMENT 2 (30% including payment 1): 30/12/2026 confirm the start date and get payment to buy material`;
+- AUD 9,900: after new wall and painting new wall;
+- AUD 13,200: after flooring, shower screen, sink and clean up.
+Source totals: AUD 30,000 before GST + AUD 3,000 GST = AUD 33,000 gross; first two payments sum to AUD 9,900 (30%), third is 30%, fourth is 40%. Source describes demolition, 4 new timber/plaster walls, 4 doors and locks, new shower screen, hybrid floor replacing carpet (excluding heavy floor levelling), small sink and benchtop in storage, skip bin, patch/paint and included materials, with extras to be agreed before starting. Sum = AUD 33,000 gross. Treat as *agreed schedule imported from evidence*, NOT legal approval of deposit or stage-payment terms. Payment due vs requested vs received must remain distinct; preserve original quote immutable on acceptance.
 
 ## Current implementation: directly inspected 2026-12-05
 
